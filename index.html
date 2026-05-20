@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Indexing Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsrsasign/11.1.0/jsrsasign-all-min.js"></script>
+<style>
+:root{--bg:#0d0f12;--bg2:#13161b;--bg3:#1a1e25;--border:#2a2f3a;--border2:#353c4a;--text:#e8eaf0;--text2:#8b91a0;--text3:#555d6e;--blue:#4a9eff;--blue-bg:#0f2240;--green:#3dd68c;--green-bg:#0b2a1a;--red:#ff5c5c;--red-bg:#2a0f0f;--amber:#f5a623;--amber-bg:#2a1e0a;--r:10px;--rs:6px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;font-size:14px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:100}
+.logo{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.user-info{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text2)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--blue-bg);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.btn-login{display:flex;align-items:center;gap:6px;padding:7px 16px;background:var(--blue);color:#fff;border:none;border-radius:var(--rs);font-family:'Sora',sans-serif;font-size:12px;font-weight:500;cursor:pointer}
+.btn-login:hover{opacity:.85}
+.btn-logout{padding:5px 12px;background:transparent;border:1px solid var(--border2);border-radius:var(--rs);color:var(--text2);font-family:'Sora',sans-serif;font-size:11px;cursor:pointer}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+.layout{display:flex;flex:1;min-height:0}
+.sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-head{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.sidebar-head span{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text3)}
+.btn-new-proj{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:var(--blue-bg);color:var(--blue);border:none;border-radius:var(--rs);font-size:18px;cursor:pointer;line-height:1}
+.btn-new-proj:hover{background:var(--blue);color:#fff}
+.project-list{flex:1;overflow-y:auto;padding:8px}
+.proj-item{padding:10px 12px;border-radius:var(--rs);cursor:pointer;margin-bottom:2px;border:1px solid transparent;transition:background .15s}
+.proj-item:hover{background:var(--bg3)}
+.proj-item.active{background:var(--blue-bg);border-color:var(--blue)}
+.proj-item .domain{font-size:13px;font-weight:500;color:var(--text)}
+.proj-item.active .domain{color:var(--blue)}
+.proj-item .meta{font-size:10px;color:var(--text3);margin-top:3px}
+.empty-proj{padding:24px 16px;text-align:center;color:var(--text3);font-size:12px;line-height:1.6}
+.main{flex:1;overflow-y:auto;padding:24px}
+.welcome{max-width:480px;margin:60px auto;text-align:center}
+.welcome h2{font-size:22px;font-weight:600;margin-bottom:10px}
+.welcome p{color:var(--text2);font-size:13px;line-height:1.7;margin-bottom:24px}
+.pv{max-width:700px}
+.pv-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.pv-title{font-size:20px;font-weight:600}
+.pv-sub{font-size:12px;color:var(--text2);margin-top:4px}
+.section{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:14px;overflow:hidden}
+.section.done{border-color:#1e4030}
+.sec-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none}
+.sec-head:hover{background:var(--bg3)}
+.sbadge{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;background:var(--bg3);color:var(--text3);border:1px solid var(--border2);flex-shrink:0}
+.sbadge.done{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.sbadge.act{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
+.sec-title{font-size:13px;font-weight:500;flex:1}
+.chev{font-size:14px;color:var(--text3);transition:transform .2s}
+.chev.open{transform:rotate(180deg)}
+.sec-body{padding:0 16px 16px;display:none}
+.sec-body.open{display:block}
+label{font-size:11px;font-weight:500;color:var(--text2);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+input[type=text]{width:100%;padding:9px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font-family:'Sora',sans-serif;font-size:13px;outline:none}
+input[type=text]:focus{border-color:var(--blue)}
+textarea{width:100%;padding:9px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font-family:'DM Mono',monospace;font-size:12px;outline:none;resize:vertical;min-height:120px;line-height:1.6}
+textarea:focus{border-color:var(--blue)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--rs);font-family:'Sora',sans-serif;font-size:12px;font-weight:500;cursor:pointer;border:none;transition:all .15s}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{opacity:.85}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed}
+.btn-sec{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-sec:hover{border-color:var(--border);color:var(--text)}
+.btn-green{background:var(--green-bg);color:var(--green);border:1px solid var(--green)}
+.btn-red{background:var(--red-bg);color:var(--red);border:1px solid var(--red)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-amber{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber)}
+.tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600}
+.tg{background:var(--green-bg);color:var(--green)}
+.tr{background:var(--red-bg);color:var(--red)}
+.tb{background:var(--blue-bg);color:var(--blue)}
+.ta{background:var(--amber-bg);color:var(--amber)}
+.tgr{background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+.info{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px;font-size:12px;color:var(--text2);line-height:1.65;margin:8px 0}
+.info code{font-family:'DM Mono',monospace;background:var(--bg2);padding:1px 5px;border-radius:3px;color:var(--text);font-size:11px}
+.info.warn{border-color:var(--amber);background:var(--amber-bg);color:var(--amber)}
+.info.ok{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.info.err{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+
+/* SA CARDS */
+.sa-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0}
+.sa-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px;display:flex;align-items:center;gap:10px}
+.sa-card.active-sa{border-color:var(--green)}
+.sa-card.limit-sa{border-color:var(--red);opacity:.7}
+.sa-idx{width:22px;height:22px;border-radius:50%;background:var(--bg2);color:var(--text3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.sa-info{flex:1;min-width:0}
+.sa-email{font-size:11px;font-family:'DM Mono',monospace;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-meta{font-size:10px;color:var(--text3);margin-top:2px}
+.sa-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}
+
+.add-sa-box{border:1px dashed var(--border2);border-radius:var(--rs);padding:12px;text-align:center;cursor:pointer;transition:background .15s}
+.add-sa-box:hover{background:var(--bg3)}
+.add-sa-box.drag-over{background:var(--blue-bg);border-color:var(--blue);border-style:solid}
+.add-sa-box p{font-size:12px;color:var(--text3);margin-top:4px}
+
+/* STEPS GUIDE */
+.guide-steps{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.g-step{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;background:var(--bg3);border-radius:var(--rs);border:1px solid var(--border)}
+.g-num{width:20px;height:20px;border-radius:50%;background:var(--blue-bg);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;margin-top:1px}
+.g-text{font-size:12px;color:var(--text2);line-height:1.5;flex:1}
+.g-text a{color:var(--blue);text-decoration:none}
+.g-text a:hover{text-decoration:underline}
+
+/* URL */
+.url-tabs{display:flex;gap:6px;margin-bottom:10px}
+.url-tab{padding:5px 12px;border-radius:var(--rs);font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text3);font-family:'Sora',sans-serif}
+.url-tab.active{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.sitemap-row{display:flex;gap:8px}
+.sitemap-row input{flex:1}
+
+/* SUBMIT */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:10px;text-align:center}
+.stat-n{font-size:20px;font-weight:600}
+.stat-l{font-size:10px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+.progress-wrap{background:var(--bg3);border-radius:99px;height:4px;margin:8px 0;overflow:hidden}
+.progress-bar{height:4px;background:var(--blue);border-radius:99px;width:0;transition:width .3s}
+.result-list{margin:8px 0;max-height:200px;overflow-y:auto}
+.result-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:11px}
+.result-row:last-child{border:none}
+.r-url{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'DM Mono',monospace;color:var(--text)}
+.r-sa{font-size:10px;color:var(--text3);white-space:nowrap}
+.log-area{background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);padding:8px 10px;font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);max-height:140px;overflow-y:auto;line-height:1.7;margin-top:8px}
+.lok{color:var(--green)}.lerr{color:var(--red)}.linf{color:var(--blue)}.lwarn{color:var(--amber)}
+
+/* SA ACTIVE INDICATOR */
+.sa-active-bar{background:var(--blue-bg);border:1px solid var(--blue);border-radius:var(--rs);padding:8px 12px;font-size:12px;color:var(--blue);margin-bottom:10px;display:none}
+
+.flex-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mt8{margin-top:8px}.mt12{margin-top:12px}
+.divider{border:none;border-top:1px solid var(--border);margin:12px 0}
+.copy-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text3);border-radius:4px;padding:3px 7px;font-size:10px;cursor:pointer;font-family:'Sora',sans-serif}
+.copy-btn:hover{color:var(--text)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:200}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:24px;width:400px;max-width:90vw}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.modal p{font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.6}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+input[type=file]{display:none}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fade-in{animation:fadeIn .25s ease}
+
+.history-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--border);font-size:11px;font-family:'DM Mono',monospace}
+.history-row:last-child{border:none}
+/* IndexNow */
+.engine-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.engine-item{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);font-size:11px;cursor:pointer;user-select:none;transition:all .15s}
+.engine-item:hover{border-color:var(--border2)}
+.engine-item.checked{border-color:var(--green);background:var(--green-bg)}
+.engine-item .echk{width:14px;height:14px;border-radius:3px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0}
+.engine-item.checked .echk{background:var(--green);border-color:var(--green);color:#000}
+.in-key-wrap{display:flex;gap:8px;align-items:center;margin:8px 0}
+.in-key-wrap input{flex:1}
+.submit-tabs{display:flex;gap:0;margin-bottom:14px;border:1px solid var(--border2);border-radius:var(--rs);overflow:hidden}
+.submit-tab{flex:1;padding:8px;text-align:center;font-size:12px;font-weight:500;cursor:pointer;background:transparent;border:none;color:var(--text3);font-family:'Sora',sans-serif;transition:all .15s}
+.submit-tab.active{background:var(--blue-bg);color:var(--blue)}
+.submit-tab.active.green{background:var(--green-bg);color:var(--green)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><div class="logo-dot"></div>Indexing Bot</div>
+  <div id="auth-area">
+    <span style="font-size:11px;color:var(--text3)">Google Indexing Bot</span>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-head">
+      <span>Projects</span>
+      <button class="btn-new-proj" onclick="newProject()" title="Buat project baru">+</button>
+    </div>
+    <div class="project-list" id="project-list">
+      <div class="empty-proj">Belum ada project.<br>Klik + untuk mulai.</div>
+    </div>
+  </div>
+  <div class="main" id="main">
+    <div class="welcome fade-in">
+      <h2>Google Indexing Bot</h2>
+      <p>Multi service account, auto-rotasi kalau limit. Satu project per domain.</p>
+      <button class="btn btn-primary" onclick="newProject()">+ Buat Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NEW PROJECT -->
+<div class="modal-bg" id="modal-proj">
+  <div class="modal">
+    <h3>Buat Project Baru</h3>
+    <p>Masukkan nama domain. Satu project = satu domain, bisa punya sampai 10 service account.</p>
+    <label>Domain</label>
+    <input type="text" id="inp-domain" placeholder="contoh: tokobaju.com">
+    <div class="modal-btns">
+      <button class="btn btn-sec" onclick="closeModal('modal-proj')">Batal</button>
+      <button class="btn btn-primary" onclick="createProject()">Buat</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DEL PROJECT -->
+<div class="modal-bg" id="modal-del">
+  <div class="modal">
+    <h3>Hapus Project?</h3>
+    <p>Semua data termasuk credentials dan URL akan dihapus permanen.</p>
+    <div class="modal-btns">
+      <button class="btn btn-sec" onclick="closeModal('modal-del')">Batal</button>
+      <button class="btn btn-red" onclick="confirmDel()">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DEL SA -->
+<div class="modal-bg" id="modal-del-sa">
+  <div class="modal">
+    <h3>Hapus Service Account?</h3>
+    <p>Credentials ini akan dihapus dari project.</p>
+    <div class="modal-btns">
+      <button class="btn btn-sec" onclick="closeModal('modal-del-sa')">Batal</button>
+      <button class="btn btn-red" onclick="confirmDelSa()">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="file-sa" accept=".json" multiple onchange="handleSaUpload(this)">
+
+<script>
+// ─── STATE ───────────────────────────────
+let user = null;
+let projects = JSON.parse(localStorage.getItem('ib2_projects') || '{}');
+let activeProject = null;
+let openSec = {};
+let running = false, stopFlag = false;
+let delTarget = null, delSaTarget = null;
+let notifType = 'URL_UPDATED';
+let currentSaIdx = 0;
+
+function save() { localStorage.setItem('ib2_projects', JSON.stringify(projects)); }
+
+// ─── AUTH ─────────────────────────────────
+// Tidak perlu login — langsung pakai Service Account
+user = { name: 'User', email: 'user@local', initials: 'U' };
+
+function doLogin() { initApp(); }
+function doLogout() { /* no-op */ }
+
+function initApp() {
+  document.getElementById('auth-area').innerHTML = `<span style="font-size:11px;color:var(--text3)">Google Indexing Bot</span>`;
+  renderSidebar();
+  if (Object.keys(projects).length > 0) {
+    selectProject(Object.keys(projects)[0]);
+  } else {
+    document.getElementById('main').innerHTML = `<div class="welcome fade-in"><h2>Siap!</h2><p>Klik <strong>+</strong> di sidebar untuk buat project baru.</p><button class="btn btn-primary" onclick="newProject()">+ Buat Project</button></div>`;
+  }
+}
+
+// ─── PROJECTS ─────────────────────────────
+function newProject() {
+  document.getElementById('inp-domain').value = '';
+  openModal('modal-proj');
+  setTimeout(() => document.getElementById('inp-domain').focus(), 100);
+}
+
+function createProject() {
+  const domain = document.getElementById('inp-domain').value.trim().replace(/^https?:\/\//,'').split('/')[0];
+  if (!domain) { alert('Isi domain!'); return; }
+  if (projects[domain]) { alert('Project sudah ada!'); return; }
+  projects[domain] = { domain, created: Date.now(), accounts: [], urls: [], history: [], scAdded: false };
+  save();
+  closeModal('modal-proj');
+  renderSidebar();
+  selectProject(domain);
+}
+
+function selectProject(domain) {
+  activeProject = domain;
+  currentSaIdx = 0;
+  renderSidebar();
+  renderProject(domain);
+}
+
+function confirmDel() {
+  if (!delTarget) return;
+  delete projects[delTarget];
+  save(); closeModal('modal-del'); delTarget = null; activeProject = null;
+  renderSidebar();
+  document.getElementById('main').innerHTML = `<div class="welcome fade-in"><h2>Project dihapus.</h2><button class="btn btn-primary" onclick="newProject()">+ Buat Project Baru</button></div>`;
+}
+
+function renderSidebar() {
+  const el = document.getElementById('project-list');
+  const keys = Object.keys(projects);
+  if (!keys.length) { el.innerHTML = '<div class="empty-proj">Belum ada project.<br>Klik + untuk mulai.</div>'; return; }
+  el.innerHTML = keys.map(k => {
+    const p = projects[k];
+    const saCount = p.accounts ? p.accounts.length : 0;
+    const urlCount = p.urls ? p.urls.length : 0;
+    return `<div class="proj-item ${activeProject===k?'active':''}" onclick="selectProject('${k}')">
+      <div class="domain">${k}</div>
+      <div class="meta">${saCount} SA · ${urlCount} URL</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── PROJECT RENDER ───────────────────────
+function renderProject(domain) {
+  const p = projects[domain];
+  const saCount = p.accounts ? p.accounts.length : 0;
+  const urlCount = p.urls ? p.urls.length : 0;
+  const allReady = saCount > 0 && urlCount > 0;
+
+  document.getElementById('main').innerHTML = `
+  <div class="pv fade-in">
+    <div class="pv-header">
+      <div>
+        <div class="pv-title">${domain}</div>
+        <div class="pv-sub">${saCount} service account · ${urlCount} URL</div>
+      </div>
+      <button class="btn btn-sec btn-sm" onclick="delTarget='${domain}';openModal('modal-del')">Hapus</button>
+    </div>
+
+    <!-- SA SECTION -->
+    <div class="section" id="sec-sa">
+      <div class="sec-head" onclick="toggleSec('sa')">
+        <div class="sbadge ${saCount>0?'done':'act'}" id="badge-sa">${saCount>0?'✓':'1'}</div>
+        <div class="sec-title">Service Accounts <span style="color:var(--text3);font-size:11px">(${saCount}/10)</span></div>
+        ${saCount>0?'<span class="tag tg">'+saCount+' aktif</span>':'<span class="tag tb">Diperlukan</span>'}
+        <span class="chev ${openSec.sa?'open':''}" id="chev-sa">▾</span>
+      </div>
+      <div class="sec-body ${openSec.sa||saCount===0?'open':''}" id="body-sa">
+        ${renderSaSection(p)}
+      </div>
+    </div>
+
+    <!-- SC SECTION -->
+    <div class="section ${p.scAdded?'done':''}" id="sec-sc">
+      <div class="sec-head" onclick="toggleSec('sc')">
+        <div class="sbadge ${p.scAdded?'done':saCount>0?'act':''}" id="badge-sc">${p.scAdded?'✓':'2'}</div>
+        <div class="sec-title">Google Search Console</div>
+        ${p.scAdded?'<span class="tag tg">Done</span>':'<span class="tag ta">Wajib</span>'}
+        <span class="chev ${openSec.sc?'open':''}" id="chev-sc">▾</span>
+      </div>
+      <div class="sec-body ${openSec.sc?'open':''}" id="body-sc">
+        ${renderScSection(p)}
+      </div>
+    </div>
+
+    <!-- URL SECTION -->
+    <div class="section" id="sec-url">
+      <div class="sec-head" onclick="toggleSec('url')">
+        <div class="sbadge ${urlCount>0?'done':''}" id="badge-url">3</div>
+        <div class="sec-title">Daftar URL</div>
+        <span class="tag tgr">${urlCount} URL</span>
+        <span class="chev ${openSec.url?'open':''}" id="chev-url">▾</span>
+      </div>
+      <div class="sec-body ${openSec.url?'open':''}" id="body-url">
+        ${renderUrlSection(p)}
+      </div>
+    </div>
+
+    <!-- SUBMIT SECTION -->
+    <div class="section" id="sec-sub">
+      <div class="sec-head" onclick="toggleSec('sub')">
+        <div class="sbadge ${allReady?'act':''}" id="badge-sub">4</div>
+        <div class="sec-title">Submit ke Index</div>
+        ${p.history&&p.history.length?'<span class="tag tg">'+p.history.length+' history</span>':''}
+        <span class="chev ${openSec.sub?'open':''}" id="chev-sub">▾</span>
+      </div>
+      <div class="sec-body ${openSec.sub?'open':''}" id="body-sub">
+        ${renderSubmitSection(p)}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── SA SECTION ───────────────────────────
+function renderSaSection(p) {
+  const accounts = p.accounts || [];
+  const canAdd = accounts.length < 10;
+  let html = '';
+
+  // Guide — hanya tampil kalau belum ada SA, dan ringkas
+  if (accounts.length === 0) {
+    html += `<div class="info" style="margin-bottom:10px;line-height:1.8">
+      Butuh file <code>credentials.json</code> dari Google Cloud. Caranya:<br>
+      1. <a href="https://console.cloud.google.com/apis/library/indexing.googleapis.com" target="_blank" style="color:var(--blue)">Enable Indexing API</a> &nbsp;→&nbsp;
+      2. <a href="https://console.cloud.google.com/iam-admin/serviceaccounts/create" target="_blank" style="color:var(--blue)">Buat Service Account</a> &nbsp;→&nbsp; Keys → Add Key → JSON → download &nbsp;→&nbsp;
+      3. Upload di sini.
+    </div>`;
+  }
+
+  // Existing SA cards
+  if (accounts.length > 0) {
+    html += '<div class="sa-grid" id="sa-grid">';
+    accounts.forEach((sa, i) => {
+      const statusTag = sa.status === 'limit'
+        ? '<span class="tag tr">Limit</span>'
+        : sa.status === 'error'
+        ? `<span class="tag tr" title="${sa.lastError||''}">✗ Error</span>`
+        : sa.status === 'testing'
+        ? '<span class="tag tb">⏳ Testing...</span>'
+        : '<span class="tag tg">✓ Aktif</span>';
+      const usedTxt = sa.used ? `${sa.used} req` : '0 req';
+      html += `<div class="sa-card ${sa.status==='limit'?'limit-sa':''}" id="sa-card-${i}">
+        <div class="sa-idx">${i+1}</div>
+        <div class="sa-info">
+          <div class="sa-email">${sa.client_email}</div>
+          <div class="sa-meta">${sa.project_id||'unknown project'} · ${usedTxt}${sa.lastError?' · <span style="color:var(--red)">'+sa.lastError.slice(0,40)+'</span>':''}</div>
+        </div>
+        <div class="sa-actions">
+          ${statusTag}
+          ${sa.status==='limit'?`<button class="btn btn-amber btn-sm" onclick="resetSaLimit('${p.domain}',${i})">Reset</button>`:''}
+          ${sa.status==='error'?`<button class="btn btn-sec btn-sm" onclick="testSaToken('${p.domain}',${i})">Test Ulang</button>`:''}
+          <button class="copy-btn" onclick="copyTxt('${sa.client_email}',this)">Copy email</button>
+          <button class="btn btn-red btn-sm" onclick="delSaTarget={domain:'${p.domain}',idx:${i}};openModal('modal-del-sa')">✕</button>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  // Upload box
+  if (canAdd) {
+    html += `<div class="add-sa-box mt8" id="drop-zone"
+      onclick="document.getElementById('file-sa').click()"
+      ondragover="event.preventDefault();this.classList.add('drag-over')"
+      ondragleave="this.classList.remove('drag-over')"
+      ondrop="event.preventDefault();this.classList.remove('drag-over');handleSaDrop(event)">
+      <div style="font-size:26px;color:var(--text3)">⬆</div>
+      <p style="font-size:12px;color:var(--text2);margin-top:4px">Drag & drop credentials.json ke sini, atau <span style="color:var(--blue);text-decoration:underline;cursor:pointer">klik untuk pilih file</span></p>
+      <p style="font-size:10px;margin-top:4px;color:var(--text3)">Maks ${10-accounts.length} lagi · bisa pilih banyak sekaligus</p>
+    </div>`;
+  } else {
+    html += `<div class="info ok mt8">✓ Sudah 10 service account (maksimal). Hapus yang limit untuk tambah baru.</div>`;
+  }
+
+  return html;
+}
+
+// ─── SC SECTION ───────────────────────────
+function renderScSection(p) {
+  const accounts = p.accounts || [];
+  if (!accounts.length) return `<div class="info warn">Upload minimal 1 credentials.json dulu (langkah 1).</div>`;
+
+  let emailList = accounts.map((sa, i) =>
+    `<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:10px;color:var(--text3);width:16px">${i+1}</span>
+      <span style="font-size:11px;font-family:'DM Mono',monospace;flex:1;color:var(--text)">${sa.client_email}</span>
+      <button class="copy-btn" onclick="copyTxt('${sa.client_email}',this)">Copy</button>
+    </div>`
+  ).join('');
+
+  return `
+    <div class="info">Tambahkan semua email service account berikut ke Search Console sebagai <strong>Owner</strong>.</div>
+    <div style="margin:10px 0;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px">
+      ${emailList}
+    </div>
+    <div class="info" style="margin-bottom:12px">
+      Di Search Console: pilih property → <code>Settings</code> → <code>Users and permissions</code> → <code>Add user</code> → paste email → <code>Owner</code> → <code>Add</code>. Ulangi untuk semua email.
+    </div>
+    <div class="flex-row">
+      <a href="https://search.google.com/search-console/users" target="_blank">
+        <button class="btn btn-primary">Buka Search Console ↗</button>
+      </a>
+      <button class="btn btn-green" onclick="markSc('${p.domain}')">✓ Semua sudah ditambahkan</button>
+    </div>
+    ${p.scAdded?'<div class="info ok" style="margin-top:10px">✓ Search Console sudah dikonfigurasi.</div>':''}`;
+}
+
+// ─── URL SECTION ──────────────────────────
+function renderUrlSection(p) {
+  const urls = p.urls || [];
+  return `
+    <div class="url-tabs">
+      <button class="url-tab active" id="tab-man" onclick="switchTab('man')">Manual</button>
+      <button class="url-tab" id="tab-sit" onclick="switchTab('sit')">Sitemap</button>
+    </div>
+    <div id="panel-man">
+      <textarea id="url-ta" onblur="saveUrls(activeProject)" placeholder="https://${p.domain}/halaman-1&#10;https://${p.domain}/artikel-2&#10;Satu URL per baris">${urls.join('\n')}</textarea>
+      <div class="flex-row mt8">
+        <button class="btn btn-primary btn-sm" onclick="saveUrls('${p.domain}')">Simpan</button>
+        <button class="btn btn-sec btn-sm" onclick="clearUrls('${p.domain}')">Clear</button>
+        <span id="url-cnt" style="font-size:11px;color:var(--text3)">${urls.length} URL</span>
+      </div>
+    </div>
+    <div id="panel-sit" style="display:none">
+      <div class="info">Fetch URL dari sitemap.xml otomatis.</div>
+      <div class="sitemap-row mt8">
+        <input type="text" id="sit-inp" placeholder="https://${p.domain}/sitemap.xml">
+        <button class="btn btn-primary btn-sm" onclick="fetchSitemap('${p.domain}')">Fetch</button>
+      </div>
+      <div id="sit-status" style="margin-top:8px;font-size:11px;color:var(--text3)"></div>
+    </div>
+    ${urls.length ? `
+    <hr class="divider">
+    <div style="font-size:11px;color:var(--text3);margin-bottom:6px">${urls.length} URL tersimpan</div>
+    <div style="max-height:110px;overflow-y:auto;font-family:'DM Mono',monospace;font-size:11px;color:var(--text2)">
+      ${urls.slice(0,30).map(u=>`<div style="padding:2px 0;border-bottom:1px solid var(--border)">${u}</div>`).join('')}
+      ${urls.length>30?`<div style="padding:4px 0;color:var(--text3)">... +${urls.length-30} lainnya</div>`:''}
+    </div>` : ''}`;
+}
+
+// ─── SUBMIT SECTION ───────────────────────
+function renderSubmitSection(p) {
+  const accounts = p.accounts || [];
+  const urls = p.urls || [];
+  const canRun = accounts.length > 0 && urls.length > 0;
+  const canRunIN = urls.length > 0 && (p.indexNowKey||'').length > 0;
+  const inKey = p.indexNowKey || '';
+  const inEngines = p.indexNowEngines || ['bing'];
+
+  const histGoogle = (p.history||[]).filter(h=>h.via!=='indexnow');
+  const histIN = (p.history||[]).filter(h=>h.via==='indexnow');
+
+  return `
+    <!-- ── GOOGLE PANEL ── -->
+    <div id="panel-google">
+      <div style="font-size:12px;font-weight:600;color:var(--blue);margin-bottom:10px;display:flex;align-items:center;gap:6px">🔵 Google Indexing API</div>
+      <div class="flex-row" style="margin-bottom:12px">
+        <button class="url-tab active" id="ntab-upd" onclick="setNType('URL_UPDATED')">URL Updated</button>
+        <button class="url-tab" id="ntab-del" onclick="setNType('URL_DELETED')">URL Deleted</button>
+      </div>
+      ${!canRun?'<div class="info warn">Butuh minimal 1 service account dan 1 URL untuk submit.</div>':''}
+      ${!p.scAdded?'<div class="info warn">Pastikan Search Console sudah dikonfigurasi (langkah 2) agar tidak 403.</div>':''}
+      <div id="sa-active-bar" class="sa-active-bar">Menggunakan SA: <strong id="sa-active-txt">-</strong></div>
+      <div class="flex-row mt8">
+        <button class="btn btn-primary" id="btn-run" onclick="startSubmit('${p.domain}')" ${canRun?'':'disabled'}>
+          ▶ Submit ${urls.length} URL ke Google
+        </button>
+        <button class="btn btn-red btn-sm" id="btn-stop" style="display:none" onclick="stopFlag=true">■ Stop</button>
+        <span id="run-status" style="font-size:11px;color:var(--text3)"></span>
+      </div>
+      <div class="stat-row" id="stats" style="display:none">
+        <div class="stat-card"><div class="stat-n" id="s-tot">0</div><div class="stat-l">Total</div></div>
+        <div class="stat-card"><div class="stat-n" id="s-ok" style="color:var(--green)">0</div><div class="stat-l">Sukses</div></div>
+        <div class="stat-card"><div class="stat-n" id="s-er" style="color:var(--red)">0</div><div class="stat-l">Gagal</div></div>
+        <div class="stat-card"><div class="stat-n" id="s-sw" style="color:var(--amber)">0</div><div class="stat-l">SA Switch</div></div>
+      </div>
+      <div class="progress-wrap" id="prog-wrap" style="display:none"><div class="progress-bar" id="prog-bar"></div></div>
+      <div class="result-list" id="result-list" style="display:none"></div>
+      <div class="log-area" id="log-area" style="display:none"></div>
+      ${histGoogle.length?`
+      <hr class="divider">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:6px">History Google (${histGoogle.length})</div>
+      <div style="max-height:100px;overflow-y:auto">
+        ${histGoogle.slice(-15).reverse().map(h=>`
+        <div class="history-row">
+          <span style="color:var(--text3)">${new Date(h.ts).toLocaleString('id-ID')}</span>
+          <span class="tag ${h.ok?'tg':'tr'}">${h.ok?'OK':'ERR'}</span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h.url}</span>
+          <span style="color:var(--text3);font-size:10px">${h.sa||''}</span>
+        </div>`).join('')}
+      </div>` : ''}
+    </div>
+
+    <hr class="divider">
+    <!-- ── INDEXNOW PANEL ── -->
+    <div id="panel-indexnow">
+      <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:10px;display:flex;align-items:center;gap:6px">🟠 IndexNow (Bing, Yandex dll)</div>
+      <div class="info" style="margin-bottom:12px">
+        IndexNow mengirim URL langsung ke Bing, Yandex, dan search engine lain sekaligus. Tidak perlu Google Cloud, tidak perlu SA.<br>
+        <strong>Cara dapat API key:</strong> buka <a href="https://www.bing.com/indexnow/getstarted" target="_blank" style="color:var(--blue)">bing.com/indexnow</a> → Generate Key → letakkan file key di root domain.
+      </div>
+
+      <label>API Key IndexNow</label>
+      <div class="in-key-wrap">
+        <input type="text" id="in-key-inp" placeholder="contoh: a1b2c3d4e5f6..." value="${inKey}" oninput="saveINKey('${p.domain}')">
+        <button class="btn btn-sec btn-sm" onclick="generateINKey('${p.domain}')">Generate</button>
+      </div>
+      ${inKey ? `
+      <div class="info ok" style="margin-bottom:10px">
+        ✓ Key aktif. Pastikan file <code>${inKey}.txt</code> ada di root domain dengan isi key tersebut.<br>
+        URL file: <code>https://${p.domain}/${inKey}.txt</code>
+      </div>` : '<div class="info warn" style="margin-bottom:10px">⚠ Isi API key dulu atau klik Generate.</div>'}
+
+      <label style="margin-top:10px">Pilih Search Engine</label>
+      <div class="engine-grid">
+        ${['bing','yandex','seznam','naver','360spider','sogou'].map(e=>`
+        <div class="engine-item ${inEngines.includes(e)?'checked':''}" onclick="toggleEngine('${p.domain}','${e}',this)">
+          <div class="echk">${inEngines.includes(e)?'✓':''}</div>
+          <span>${e.charAt(0).toUpperCase()+e.slice(1)}</span>
+        </div>`).join('')}
+      </div>
+
+      <div class="flex-row mt8">
+        <button class="btn btn-green" id="btn-run-in" onclick="startIndexNow('${p.domain}')" ${canRunIN?'':'disabled'}>
+          ▶ Submit ${urls.length} URL ke IndexNow
+        </button>
+        <button class="btn btn-red btn-sm" id="btn-stop-in" style="display:none" onclick="stopFlag=true">■ Stop</button>
+        <span id="run-status-in" style="font-size:11px;color:var(--text3)"></span>
+      </div>
+      <div class="stat-row" id="stats-in" style="display:none">
+        <div class="stat-card"><div class="stat-n" id="si-tot">0</div><div class="stat-l">Total</div></div>
+        <div class="stat-card"><div class="stat-n" id="si-ok" style="color:var(--green)">0</div><div class="stat-l">Sukses</div></div>
+        <div class="stat-card"><div class="stat-n" id="si-er" style="color:var(--red)">0</div><div class="stat-l">Gagal</div></div>
+        <div class="stat-card"><div class="stat-n" id="si-eng">-</div><div class="stat-l">Engine</div></div>
+      </div>
+      <div class="progress-wrap" id="prog-wrap-in" style="display:none"><div class="progress-bar" id="prog-bar-in"></div></div>
+      <div class="log-area" id="log-area-in" style="display:none"></div>
+      ${histIN.length?`
+      <hr class="divider">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:6px">History IndexNow (${histIN.length})</div>
+      <div style="max-height:100px;overflow-y:auto">
+        ${histIN.slice(-15).reverse().map(h=>`
+        <div class="history-row">
+          <span style="color:var(--text3)">${new Date(h.ts).toLocaleString('id-ID')}</span>
+          <span class="tag ${h.ok?'tg':'tr'}">${h.ok?'OK':'ERR'}</span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h.url}</span>
+          <span style="color:var(--text3);font-size:10px">${h.engine||''}</span>
+        </div>`).join('')}
+      </div>` : ''}
+    </div>`;
+}
+
+// ─── SA UPLOAD ────────────────────────────
+function handleSaUpload(inp) {
+  if (!inp.files.length || !activeProject) return;
+  processSaFiles(Array.from(inp.files));
+  inp.value = '';
+}
+
+function handleSaDrop(event) {
+  if (!activeProject) return;
+  const files = Array.from(event.dataTransfer.files).filter(f => f.name.endsWith('.json'));
+  if (!files.length) { alert('Hanya file .json yang diterima!'); return; }
+  processSaFiles(files);
+}
+
+function processSaFiles(files) {
+  const p = projects[activeProject];
+  if (!p.accounts) p.accounts = [];
+  const remaining = 10 - p.accounts.length;
+  const toLoad = files.slice(0, remaining);
+  let pending = toLoad.length;
+  if (!pending) { alert('Sudah maksimal 10 SA!'); return; }
+
+  toLoad.forEach(file => {
+    const r = new FileReader();
+    r.onload = e => {
+      pending--;
+      try {
+        const j = JSON.parse(e.target.result);
+        if (!j.client_email || !j.private_key) throw new Error('Field tidak lengkap');
+        if (p.accounts.find(a => a.client_email === j.client_email)) {
+          alert('SA ' + j.client_email + ' sudah ada!'); return;
+        }
+        const sa = { client_email: j.client_email, private_key: j.private_key, project_id: j.project_id || '', status: 'testing', used: 0 };
+        p.accounts.push(sa);
+        save();
+        renderProject(activeProject);
+        openSec['sa'] = true;
+        renderSidebar();
+
+        // Auto-test token langsung setelah upload
+        testSaToken(activeProject, p.accounts.length - 1);
+      } catch(err) { alert('File ' + file.name + ' tidak valid: ' + err.message); }
+    };
+    r.readAsText(file);
+  });
+}
+
+async function testSaToken(domain, idx) {
+  const p = projects[domain];
+  const sa = p && p.accounts[idx];
+  if (!sa) return;
+
+  // Update card UI jadi "Testing..."
+  const card = document.getElementById('sa-card-'+idx);
+  if (card) {
+    const actionsEl = card.querySelector('.sa-actions');
+    if (actionsEl) actionsEl.innerHTML = '<span class="tag tb">⏳ Testing...</span>';
+  }
+
+  try {
+    const now = Math.floor(Date.now()/1000);
+    const jwt = KJUR.jws.JWS.sign('RS256',
+      JSON.stringify({alg:'RS256',typ:'JWT'}),
+      JSON.stringify({iss:sa.client_email,scope:'https://www.googleapis.com/auth/indexing',aud:'https://oauth2.googleapis.com/token',exp:now+3600,iat:now}),
+      sa.private_key);
+    const res = await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion='+jwt});
+    const d = await res.json();
+    if (!d.access_token) throw new Error(d.error_description || 'Token gagal');
+
+    // Sukses
+    sa.status = 'active';
+    sa.lastTest = Date.now();
+  } catch(err) {
+    // Gagal — tandai error tapi jangan hapus
+    sa.status = 'error';
+    sa.lastError = err.message;
+  }
+
+  save();
+  // Re-render hanya bagian SA biar tidak ganggu section lain
+  const bodyEl = document.getElementById('body-sa');
+  if (bodyEl) bodyEl.innerHTML = renderSaSection(p);
+  renderSidebar();
+}
+
+
+function resetSaLimit(domain, idx) {
+  projects[domain].accounts[idx].status = 'active';
+  save();
+  renderProject(domain);
+  openSec['sa'] = true;
+}
+
+function confirmDelSa() {
+  if (!delSaTarget) return;
+  projects[delSaTarget.domain].accounts.splice(delSaTarget.idx, 1);
+  save(); closeModal('modal-del-sa'); delSaTarget = null;
+  renderProject(activeProject);
+  openSec['sa'] = true;
+  renderSidebar();
+}
+
+// ─── SC ───────────────────────────────────
+function markSc(domain) {
+  projects[domain].scAdded = true;
+  save(); renderProject(domain); openSec['url'] = true;
+}
+
+// ─── URL ──────────────────────────────────
+function switchTab(tab) {
+  document.getElementById('panel-man').style.display = tab==='man'?'block':'none';
+  document.getElementById('panel-sit').style.display = tab==='sit'?'block':'none';
+  document.getElementById('tab-man').classList.toggle('active', tab==='man');
+  document.getElementById('tab-sit').classList.toggle('active', tab==='sit');
+}
+
+function saveUrls(domain) {
+  const ta = document.getElementById('url-ta');
+  const urls = [...new Set(ta.value.split('\n').map(u=>u.trim()).filter(u=>u.startsWith('http')))];
+  projects[domain].urls = urls;
+  save();
+  const el = document.getElementById('url-cnt');
+  if(el) el.textContent = urls.length + ' URL';
+  const btn = document.getElementById('btn-run');
+  if(btn) { btn.disabled = !(projects[domain].accounts.length && urls.length); btn.textContent = '▶ Submit '+urls.length+' URL ke Google'; }
+  const btnIN = document.getElementById('btn-run-in');
+  if(btnIN) { btnIN.disabled = !(urls.length && (projects[domain].indexNowKey||'')); btnIN.textContent = '▶ Submit '+urls.length+' URL ke IndexNow'; }
+  renderSidebar();
+}
+
+function clearUrls(domain) {
+  if (!confirm('Hapus semua URL?')) return;
+  projects[domain].urls = []; save(); renderProject(domain); openSec['url'] = true;
+}
+
+async function fetchSitemap(domain) {
+  const inp = document.getElementById('sit-inp');
+  const st = document.getElementById('sit-status');
+  const url = inp ? inp.value.trim() : '';
+  if (!url) { if(st) st.textContent='Isi URL sitemap dulu'; return; }
+  if(st) st.innerHTML='<span style="color:var(--blue)">⏳ Fetching sitemap...</span>';
+
+  // Multiple CORS proxies as fallbacks
+  const proxies = [
+    u => 'https://api.allorigins.win/get?url='+encodeURIComponent(u),
+    u => 'https://corsproxy.io/?'+encodeURIComponent(u),
+    u => 'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u),
+  ];
+
+  let locs = [];
+  let lastErr = '';
+
+  for (const makeUrl of proxies) {
+    try {
+      const res = await fetch(makeUrl(url), {signal: AbortSignal.timeout(8000)});
+      if (!res.ok) throw new Error('HTTP '+res.status);
+      const text = res.headers.get('content-type')?.includes('json')
+        ? (await res.json()).contents
+        : await res.text();
+      if (!text) throw new Error('Response kosong');
+      const doc = new DOMParser().parseFromString(text, 'text/xml');
+      // Support sitemap index (nested sitemaps) + regular sitemap
+      const sitemapUrls = [...doc.querySelectorAll('sitemap > loc')].map(el=>el.textContent.trim());
+      if (sitemapUrls.length) {
+        // It's a sitemap index — fetch first level child sitemaps
+        if(st) st.innerHTML='<span style="color:var(--blue)">⏳ Sitemap index ditemukan ('+sitemapUrls.length+' sub-sitemap), fetching...</span>';
+        for (const subUrl of sitemapUrls.slice(0,10)) {
+          try {
+            const r2 = await fetch(makeUrl(subUrl), {signal: AbortSignal.timeout(8000)});
+            const t2 = r2.headers.get('content-type')?.includes('json') ? (await r2.json()).contents : await r2.text();
+            const d2 = new DOMParser().parseFromString(t2, 'text/xml');
+            locs.push(...[...d2.querySelectorAll('url > loc')].map(el=>el.textContent.trim()));
+          } catch(_){}
+        }
+      } else {
+        locs = [...doc.querySelectorAll('url > loc')].map(el=>el.textContent.trim());
+      }
+      locs = locs.filter(u=>u.startsWith('http'));
+      if (!locs.length) throw new Error('Tidak ada URL di sitemap');
+      break; // success
+    } catch(e) {
+      lastErr = e.message;
+      continue;
+    }
+  }
+
+  if (!locs.length) {
+    if(st) st.innerHTML=`<span style="color:var(--red)">✗ Gagal fetch sitemap: ${lastErr}</span>`;
+    return;
+  }
+
+  const existing = projects[domain].urls || [];
+  projects[domain].urls = [...new Set([...existing, ...locs])];
+  save();
+  if(st) st.innerHTML=`<span style="color:var(--green)">✓ ${locs.length} URL berhasil diambil. Total: ${projects[domain].urls.length}</span>`;
+  setTimeout(()=>{ renderProject(domain); openSec['url']=true; }, 800);
+}
+
+// ─── SUBMIT ───────────────────────────────
+// ─── SUBMIT TAB ───────────────────────────
+function switchSubmitTab(tab) {
+  document.getElementById('panel-google').style.display = tab==='google'?'block':'none';
+  document.getElementById('panel-indexnow').style.display = tab==='indexnow'?'block':'none';
+  document.getElementById('stab-google').classList.toggle('active', tab==='google');
+  document.getElementById('stab-indexnow').classList.toggle('active', tab==='indexnow');
+  if(tab==='indexnow') document.getElementById('stab-indexnow').classList.add('green');
+  else document.getElementById('stab-indexnow').classList.remove('green');
+}
+
+function setNType(t) {
+  notifType = t;
+  ['upd','del'].forEach(x => {
+    const el = document.getElementById('ntab-'+x);
+    if(el) el.classList.toggle('active', (x==='upd'&&t==='URL_UPDATED')||(x==='del'&&t==='URL_DELETED'));
+  });
+}
+
+function saveINKey(domain) {
+  const v = document.getElementById('in-key-inp');
+  if(v) { projects[domain].indexNowKey = v.value.trim(); save(); }
+}
+
+function generateINKey(domain) {
+  const key = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,'0')).join('');
+  projects[domain].indexNowKey = key;
+  save();
+  const inp = document.getElementById('in-key-inp');
+  if(inp) inp.value = key;
+  renderProject(domain); openSec['sub']=true;
+  switchSubmitTab('indexnow');
+}
+
+function toggleEngine(domain, engine, el) {
+  if(!projects[domain].indexNowEngines) projects[domain].indexNowEngines=['bing'];
+  const arr = projects[domain].indexNowEngines;
+  const idx = arr.indexOf(engine);
+  if(idx>=0) { if(arr.length>1) arr.splice(idx,1); }
+  else arr.push(engine);
+  save();
+  el.classList.toggle('checked', projects[domain].indexNowEngines.includes(engine));
+  el.querySelector('.echk').textContent = projects[domain].indexNowEngines.includes(engine)?'✓':'';
+}
+
+async function startIndexNow(domain) {
+  const p = projects[domain];
+  const urls = p.urls || [];
+  const key = p.indexNowKey || '';
+  const engines = p.indexNowEngines || ['bing'];
+  if(!key) { alert('Isi API key IndexNow dulu!'); return; }
+  if(!urls.length) { alert('Tambahkan URL dulu!'); return; }
+
+  running=true; stopFlag=false;
+  const btnRun=document.getElementById('btn-run-in');
+  const btnStop=document.getElementById('btn-stop-in');
+  const statusEl=document.getElementById('run-status-in');
+  const statsEl=document.getElementById('stats-in');
+  const pw=document.getElementById('prog-wrap-in');
+  const pb=document.getElementById('prog-bar-in');
+  const la=document.getElementById('log-area-in');
+
+  if(btnRun){btnRun.disabled=true;btnRun.textContent='⏳ Submitting...';}
+  if(btnStop) btnStop.style.display='inline-flex';
+  if(statsEl) statsEl.style.display='grid';
+  if(pw) pw.style.display='block';
+  if(la){la.innerHTML='';la.style.display='block';}
+
+  const addLogIN = (msg,type='') => {
+    if(!la) return;
+    const t=new Date().toLocaleTimeString('id-ID');
+    const cls=type==='ok'?'lok':type==='err'?'lerr':type==='info'?'linf':type==='warn'?'lwarn':'';
+    la.innerHTML+=`<span class="${cls}">[${t}] ${msg}\n</span>`;
+    la.scrollTop=la.scrollHeight;
+  };
+
+  let totalOk=0, totalErr=0;
+  const host = p.domain;
+
+  // IndexNow supports batch — kirim semua sekaligus per engine
+  const BATCH = 100;
+  const chunks = [];
+  for(let i=0;i<urls.length;i+=BATCH) chunks.push(urls.slice(i,i+BATCH));
+
+  addLogIN(`Submit ${urls.length} URL ke ${engines.length} engine via IndexNow...`,'info');
+
+  for(const engine of engines) {
+    if(stopFlag) break;
+    const endpoint = `https://api.indexnow.org/IndexNow`;
+    if(document.getElementById('si-eng')) document.getElementById('si-eng').textContent=engine;
+    addLogIN(`→ Engine: ${engine}`,'info');
+
+    for(const chunk of chunks) {
+      if(stopFlag) break;
+      try {
+        const body = {host, key, keyLocation:`https://${host}/${key}.txt`, urlList: chunk};
+        const res = await fetch(endpoint, {
+          method:'POST',
+          headers:{'Content-Type':'application/json; charset=utf-8'},
+          body: JSON.stringify(body)
+        });
+        if(res.ok || res.status===200 || res.status===202) {
+          totalOk += chunk.length;
+          addLogIN(`✓ ${chunk.length} URL → ${engine} (${res.status})`,'ok');
+          chunk.forEach(u => p.history.push({ts:Date.now(),url:u,ok:true,via:'indexnow',engine}));
+        } else {
+          totalErr += chunk.length;
+          addLogIN(`✗ ${engine} HTTP ${res.status}`,'err');
+          chunk.forEach(u => p.history.push({ts:Date.now(),url:u,ok:false,via:'indexnow',engine}));
+        }
+      } catch(e) {
+        totalErr += chunk.length;
+        addLogIN(`✗ ${engine}: ${e.message}`,'err');
+      }
+      // Update stats
+      if(document.getElementById('si-tot')) document.getElementById('si-tot').textContent=urls.length;
+      if(document.getElementById('si-ok')) document.getElementById('si-ok').textContent=totalOk;
+      if(document.getElementById('si-er')) document.getElementById('si-er').textContent=totalErr;
+      const pct=Math.round((totalOk+totalErr)/urls.length/engines.length*100);
+      if(pb) pb.style.width=Math.min(pct,100)+'%';
+      save();
+      await new Promise(r=>setTimeout(r,300));
+    }
+  }
+
+  running=false;
+  if(btnRun){btnRun.disabled=false;btnRun.textContent=`▶ Submit ${urls.length} URL ke IndexNow`;}
+  if(btnStop) btnStop.style.display='none';
+  if(statusEl) statusEl.textContent=`✓ Selesai — ${totalOk} sukses, ${totalErr} gagal`;
+  addLogIN(`=== SELESAI: ${totalOk} sukses / ${totalErr} gagal ===`,'info');
+  save(); renderSidebar();
+}
+
+async function getToken(sa) {
+  const now = Math.floor(Date.now()/1000);
+  const jwt = KJUR.jws.JWS.sign('RS256',
+    JSON.stringify({alg:'RS256',typ:'JWT'}),
+    JSON.stringify({iss:sa.client_email,scope:'https://www.googleapis.com/auth/indexing',aud:'https://oauth2.googleapis.com/token',exp:now+3600,iat:now}),
+    sa.private_key);
+  const res = await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion='+jwt});
+  const d = await res.json();
+  if (!d.access_token) throw new Error(d.error_description||'Token gagal');
+  return { token: d.access_token, exp: now + 3300 }; // expire in 55 min
+}
+
+async function submitOne(token, url, type) {
+  const res = await fetch('https://indexing.googleapis.com/v3/urlNotifications:publish',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({url,type})});
+  const d = await res.json();
+  if (!res.ok) {
+    const code = res.status;
+    const msg = d.error?.message || 'HTTP '+code;
+    const isLimit = code===429 || (code===403 && msg.toLowerCase().includes('quota'));
+    throw Object.assign(new Error(msg), {isLimit, code});
+  }
+  return d;
+}
+
+function addLog(msg, type='') {
+  const el = document.getElementById('log-area');
+  if (!el) return;
+  el.style.display = 'block';
+  const t = new Date().toLocaleTimeString('id-ID');
+  const cls = type==='ok'?'lok':type==='err'?'lerr':type==='info'?'linf':type==='warn'?'lwarn':'';
+  el.innerHTML += `<span class="${cls}">[${t}] ${msg}\n</span>`;
+  el.scrollTop = el.scrollHeight;
+}
+
+function addResultRow(url, status, saEmail, errMsg) {
+  const list = document.getElementById('result-list');
+  if (!list) return null;
+  list.style.display = 'block';
+  const div = document.createElement('div');
+  div.className = 'result-row';
+  setResultRow(div, url, status, saEmail, errMsg);
+  list.appendChild(div);
+  list.scrollTop = list.scrollHeight;
+  return div;
+}
+
+function setResultRow(div, url, status, saEmail, errMsg) {
+  const badge = status==='ok' ? '<span class="tag tg">OK</span>'
+              : status==='err' ? '<span class="tag tr">ERR</span>'
+              : '<span class="tag ta">···</span>';
+  const saShort = saEmail ? saEmail.split('@')[0].slice(-10) : '';
+  div.innerHTML = badge
+    + `<span class="r-url" title="${url}">${url}</span>`
+    + `<span class="r-sa">${saShort}</span>`
+    + (errMsg ? `<span style="font-size:10px;color:var(--red);white-space:nowrap">${errMsg.slice(0,35)}</span>` : '');
+}
+
+function updateStats(tot,ok,err,sw) {
+  const s = document.getElementById('stats');
+  const pw = document.getElementById('prog-wrap');
+  if(s) s.style.display='grid';
+  if(pw) pw.style.display='block';
+  const g = id => document.getElementById(id);
+  if(g('s-tot')) g('s-tot').textContent=tot;
+  if(g('s-ok')) g('s-ok').textContent=ok;
+  if(g('s-er')) g('s-er').textContent=err;
+  if(g('s-sw')) g('s-sw').textContent=sw;
+  const pct = tot>0?Math.round((ok+err)/tot*100):0;
+  if(g('prog-bar')) g('prog-bar').style.width=pct+'%';
+}
+
+async function startSubmit(domain) {
+  const p = projects[domain];
+  if (!p.accounts||!p.accounts.length) { alert('Upload credentials dulu!'); return; }
+  if (!p.urls||!p.urls.length) { alert('Tambahkan URL dulu!'); return; }
+
+  let activeAccounts = p.accounts.filter(a => a.status !== 'limit');
+  if (!activeAccounts.length) { alert('Semua service account kena limit! Reset dulu atau tambah SA baru.'); return; }
+
+  running=true; stopFlag=false;
+  let saIdx=0, switchCount=0;
+
+  const btnRun=document.getElementById('btn-run');
+  const btnStop=document.getElementById('btn-stop');
+  const statusEl=document.getElementById('run-status');
+  const saBar=document.getElementById('sa-active-bar');
+  const saTxt=document.getElementById('sa-active-txt');
+
+  if(btnRun) { btnRun.disabled=true; btnRun.textContent='⏳ Submitting...'; }
+  if(btnStop) btnStop.style.display='inline-flex';
+  const rl=document.getElementById('result-list');
+  if(rl){rl.innerHTML='';rl.style.display='block';}
+  const la=document.getElementById('log-area');
+  if(la){la.innerHTML='';la.style.display='block';}
+
+  let tokens = {};
+
+  async function ensureToken(sa, forceRefresh=false) {
+    const now = Math.floor(Date.now()/1000);
+    const cached = tokens[sa.client_email];
+    if (!cached || forceRefresh || now >= cached.exp) {
+      addLog('Ambil token untuk '+sa.client_email+'...','info');
+      tokens[sa.client_email] = await getToken(sa);
+    }
+    return tokens[sa.client_email].token;
+  }
+
+  const urls = [...p.urls];
+  let ok=0, err=0;
+  updateStats(urls.length,0,0,0);
+  addLog('Mulai submit '+urls.length+' URL dengan '+activeAccounts.length+' SA...','info');
+
+  for (let i=0; i<urls.length; i++) {
+    if (stopFlag) { addLog('Dihentikan manual.','warn'); break; }
+
+    // refresh active list (user may reset SA mid-run)
+    activeAccounts = projects[domain].accounts.filter(a=>a.status!=='limit');
+    if (!activeAccounts.length) { addLog('Semua SA kena limit! Submit berhenti.','err'); break; }
+    if (saIdx >= activeAccounts.length) saIdx = 0;
+
+    const sa = activeAccounts[saIdx];
+    if(saBar) saBar.style.display='block';
+    if(saTxt) saTxt.textContent = sa.client_email;
+    if(statusEl) statusEl.textContent = (i+1)+'/'+urls.length+' · SA '+(saIdx+1)+'/'+activeAccounts.length;
+
+    const url = urls[i];
+    const row = addResultRow(url, 'loading', sa.client_email, '');
+
+    let done = false;
+
+    // ── Try submit (with 401 auto-refresh) ──
+    const trySubmit = async (thisSa, isRetry=false) => {
+      const token = await ensureToken(thisSa, isRetry);
+      return submitOne(token, url, notifType);
+    };
+
+    try {
+      await trySubmit(sa);
+      ok++;
+      const saInP = p.accounts.find(a=>a.client_email===sa.client_email);
+      if(saInP) saInP.used = (saInP.used||0)+1;
+      if(row) setResultRow(row, url, 'ok', sa.client_email, '');
+      addLog('✓ '+url+' ['+sa.client_email.split('@')[0]+']','ok');
+      p.history.push({ts:Date.now(),url,ok:true,sa:sa.client_email.split('@')[0]});
+      done=true;
+    } catch(e) {
+      if (e.code===401 && !done) {
+        // token expired mid-run → refresh once
+        try {
+          await trySubmit(sa, true);
+          ok++;
+          const saInP = p.accounts.find(a=>a.client_email===sa.client_email);
+          if(saInP) saInP.used = (saInP.used||0)+1;
+          if(row) setResultRow(row, url, 'ok', sa.client_email, '');
+          addLog('✓ '+url+' ['+sa.client_email.split('@')[0]+'] (token refreshed)','ok');
+          p.history.push({ts:Date.now(),url,ok:true,sa:sa.client_email.split('@')[0]});
+          done=true;
+        } catch(e2) { Object.assign(e, e2); }
+      }
+
+      if (!done && e.isLimit) {
+        // Mark SA limit → switch → retry URL with new SA
+        const saInP = p.accounts.find(a=>a.client_email===sa.client_email);
+        if(saInP) saInP.status='limit';
+        delete tokens[sa.client_email];
+        switchCount++;
+        addLog('⚠ SA '+sa.client_email.split('@')[0]+' LIMIT — switch SA!','warn');
+
+        activeAccounts = projects[domain].accounts.filter(a=>a.status!=='limit');
+        if (!activeAccounts.length) {
+          addLog('Semua SA kena limit!','err');
+          if(row) setResultRow(row, url, 'err', '', 'Semua SA limit');
+          p.history.push({ts:Date.now(),url,ok:false,sa:'all-limit'});
+          err++;
+          done=true;
+        } else {
+          saIdx = saIdx % activeAccounts.length;
+          const newSa = activeAccounts[saIdx];
+          if(saTxt) saTxt.textContent=newSa.client_email;
+          try {
+            const newToken = await ensureToken(newSa);
+            await submitOne(newToken, url, notifType);
+            ok++;
+            const saInP2 = p.accounts.find(a=>a.client_email===newSa.client_email);
+            if(saInP2) saInP2.used=(saInP2.used||0)+1;
+            if(row) setResultRow(row, url, 'ok', newSa.client_email, '');
+            addLog('✓ '+url+' ['+newSa.client_email.split('@')[0]+'] (setelah switch)','ok');
+            p.history.push({ts:Date.now(),url,ok:true,sa:newSa.client_email.split('@')[0]+' (switch)'});
+            done=true;
+          } catch(e2) {
+            err++;
+            if(row) setResultRow(row, url, 'err', newSa.client_email, e2.message);
+            addLog('✗ '+url+' → '+e2.message,'err');
+            p.history.push({ts:Date.now(),url,ok:false,sa:'err'});
+            done=true;
+          }
+        }
+      }
+
+      if (!done) {
+        err++;
+        if(row) setResultRow(row, url, 'err', sa.client_email, e.message);
+        addLog('✗ '+url+' → '+e.message,'err');
+        p.history.push({ts:Date.now(),url,ok:false});
+      }
+    }
+
+    updateStats(urls.length,ok,err,switchCount);
+    save();
+
+    // Auto-rotate SA every 200 requests
+    if ((i+1) % 200 === 0 && activeAccounts.length > 1) {
+      saIdx = (saIdx+1) % activeAccounts.length;
+      switchCount++;
+      addLog('Auto-rotate SA → '+activeAccounts[saIdx].client_email,'info');
+    }
+
+    // Delay antar request (min 200ms agar tidak rate limited)
+    if (i < urls.length-1) await new Promise(r=>setTimeout(r, 200));
+  }
+
+  running=false;
+  if(btnRun) { btnRun.disabled=false; btnRun.textContent='▶ Submit '+urls.length+' URL'; }
+  if(btnStop) btnStop.style.display='none';
+  if(statusEl) statusEl.textContent='✓ Selesai — '+ok+' sukses, '+err+' gagal, '+switchCount+' switch SA';
+  addLog('=== SELESAI: '+ok+' sukses / '+err+' gagal / '+switchCount+' SA switch ===','info');
+  if(saBar) saBar.style.display='none';
+  save();
+  renderSidebar();
+}
+
+// ─── UTILS ────────────────────────────────
+function toggleSec(id) {
+  openSec[id]=!openSec[id];
+  const b=document.getElementById('body-'+id);
+  const c=document.getElementById('chev-'+id);
+  if(b) b.classList.toggle('open',openSec[id]);
+  if(c) c.classList.toggle('open',openSec[id]);
+}
+
+function copyTxt(txt, btn) {
+  navigator.clipboard.writeText(txt).then(()=>{
+    if (!btn) return;
+    const orig=btn.textContent;
+    btn.textContent='Copied!'; setTimeout(()=>btn.textContent=orig,1500);
+  });
+}
+
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') document.querySelectorAll('.modal-bg.open').forEach(m=>m.classList.remove('open'));
+});
+
+document.getElementById('inp-domain').addEventListener('keydown',e=>{
+  if(e.key==='Enter') createProject();
+});
+
+// Auto-init langsung tanpa perlu login
+initApp();
+</script>
+</body>
+</html>
